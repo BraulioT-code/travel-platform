@@ -1,0 +1,28 @@
+# application.yml
+server:
+  port: 8080 # Puerto público del gateway
+
+spring:
+  application:
+    name: api-gateway
+  cloud:
+    gateway:
+      routes:
+        - id: itinerary_service_route
+          uri: http://itinerary-service:8081 # URL del Itinerary Service
+          predicates:
+            - Path=/api/public/itinerary/**
+          filters:
+            # Reescribe la URL: /api/public/itinerary/search -> /api/itinerary/v1/search
+            - RewritePath=/v1/(?<segment>.*), /api/$\\{segment}/v1
+        - id: booking_service_route
+          uri: http://booking-service:8082 # URL del Booking Service
+          predicates:
+            - Path=/api/public/booking/**
+          filters:
+            # Reescribe la URL: /api/public/booking/reservations -> /api/booking/v1/reservations
+            - RewritePath=/v1/(?<segment>.*), /api/$\\{segment}/v1
+
+# Cambia los puertos de los microservicios para evitar conflictos
+# En itinerary-service/application.properties -> server.port=8081
+# En booking-service/application.properties -> server.port=8082
